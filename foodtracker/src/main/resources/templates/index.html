@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>FreshVault</title>
+
+    <style>
+
+    *{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+    }
+
+    body{
+    background:linear-gradient(135deg,#f6f8fb,#eef2f7);
+    padding:40px;
+    }
+
+    /* NAVBAR */
+
+    .navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:white;
+    padding:18px 30px;
+    border-radius:16px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.08);
+    margin-bottom:30px;
+    }
+
+    .logout-btn{
+    background:#ff5c5c;
+    color:white;
+    border:none;
+    padding:10px 18px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+    }
+
+    /* TITLE */
+
+    .main-title{
+    text-align:center;
+    font-size:38px;
+    margin-bottom:10px;
+    font-weight:700;
+    color:#2f3542;
+    }
+
+    .subtitle{
+    text-align:center;
+    opacity:.6;
+    margin-bottom:30px;
+    }
+
+    /* CARDS */
+
+    .card{
+    background:white;
+    padding:25px;
+    border-radius:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.06);
+    margin-bottom:30px;
+    }
+
+    .dashboard{
+    display:flex;
+    gap:20px;
+    }
+
+    .stat{
+    flex:1;
+    text-align:center;
+    background:#f1f5f9;
+    padding:20px;
+    border-radius:14px;
+    font-size:18px;
+    font-weight:600;
+    }
+
+    /* FORM */
+
+    .form-container{
+    text-align:center;
+    }
+
+    input{
+    padding:12px;
+    border-radius:12px;
+    border:1px solid #ddd;
+    margin:10px;
+    width:220px;
+    }
+
+    .add-btn{
+    background:#38b000;
+    color:white;
+    border:none;
+    padding:12px 22px;
+    border-radius:12px;
+    cursor:pointer;
+    }
+
+    /* TABLE */
+
+    table{
+    width:100%;
+    border-collapse:collapse;
+    border-radius:16px;
+    overflow:hidden;
+    }
+
+    th{
+    background:#6b92b9;
+    padding:16px;
+    text-transform:uppercase;
+    font-size:13px;
+    color:white;
+    }
+
+    td{
+    padding:16px;
+    text-align:center;
+    }
+
+    tr{
+    border-bottom:1px solid #eee;
+    }
+
+    /* STATUS */
+
+    .expired-row{
+    background:#ffe5e5;
+    }
+
+    .warning-row{
+    background:#fff4cc;
+    }
+
+    .active{
+    color:#2b9348;
+    font-weight:bold;
+    }
+
+    .wasted{
+    color:#e03131;
+    font-weight:bold;
+    }
+
+    .soon{
+    color:#ff922b;
+    font-weight:bold;
+    }
+
+    /* AI BADGE */
+
+    .badge{
+    padding:6px 14px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:bold;
+    color:white;
+    }
+
+    .high{
+    background:#ff4d4f;
+    }
+
+    .medium{
+    background:#faad14;
+    }
+
+    .low{
+    background:#52c41a;
+    }
+
+    /* ACTION */
+
+    .action-cell{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    }
+
+    .mark-btn{
+    background:#ffa94d;
+    color:white;
+    border:none;
+    padding:8px 14px;
+    border-radius:8px;
+    cursor:pointer;
+    }
+
+    .delete-btn{
+    background:#fa5252;
+    color:white;
+    border:none;
+    padding:8px 14px;
+    border-radius:8px;
+    cursor:pointer;
+    }
+
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+<h3>FreshVault Dashboard</h3>
+
+<form action="/logout" method="get">
+<button class="logout-btn">Logout</button>
+</form>
+</div>
+
+<div class="main-title">🧃FreshVault</div>
+<div class="subtitle">Smarter way to track what stays fresh</div>
+
+<div class="card dashboard">
+<div class="stat">Total Items: <span th:text="${total}"></span></div>
+<div class="stat" style="color:#e76f51;">Expired: <span th:text="${expiredCount}"></span></div>
+<div class="stat" style="color:#f4a261;">Wasted: <span th:text="${wastedCount}"></span></div>
+</div>
+
+<div class="card form-container">
+
+<form th:action="@{/food/add}" method="post">
+<input type="text" name="name" placeholder="Food Name" required>
+<input type="date" name="expiryDate" required>
+<button type="submit" class="add-btn">Add Food</button>
+</form>
+
+</div>
+
+<div class="card">
+<table>
+
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Expiry</th>
+<th>Days Left</th>
+<th>Status</th>
+<th>AI Risk</th>
+<th>Action</th>
+</tr>
+
+<tr th:each="item : ${items}"
+th:classappend="${!item.wasted and item.daysLeft < 0} ? 'expired-row' :
+(${!item.wasted and item.daysLeft <= 2} ? 'warning-row' : '')">
+
+<td th:text="${item.id}"></td>
+<td th:text="${item.name}"></td>
+<td th:text="${item.expiryDate}"></td>
+<td th:text="${item.daysLeft}"></td>
+
+<td>
+<span th:if="${item.daysLeft < 0 and !item.wasted}" class="wasted">Expired</span>
+<span th:if="${item.wasted}" class="wasted">Wasted</span>
+<span th:if="${item.daysLeft <= 2 and item.daysLeft >= 0 and !item.wasted}" class="soon">Expiring</span>
+<span th:if="${item.daysLeft > 2 and !item.wasted}" class="active">Active</span>
+</td>
+
+<td>
+<span th:if="${item.risk == 'HIGH'}" class="badge high">🔥 HIGH</span>
+<span th:if="${item.risk == 'MEDIUM'}" class="badge medium">⚠ MEDIUM</span>
+<span th:if="${item.risk == 'LOW'}" class="badge low">✅ SAFE</span>
+<span th:if="${item.risk == null}" style="color:gray;">--</span>
+</td>
+
+<td class="action-cell">
+
+<!-- MARK BUTTON (only if not wasted) -->
+<a th:if="${!item.wasted}"
+   th:href="@{/food/waste(id=${item.id})}">
+    <button class="mark-btn">Mark</button>
+</a>
+
+<!-- DELETE BUTTON (always visible) -->
+<a th:href="@{/food/delete(id=${item.id})}">
+    <button class="delete-btn">Delete</button>
+</a>
+
+</td>
+
+</td>
+
+</tr>
+
+</table>
+</div>
+
+</body>
+</html>

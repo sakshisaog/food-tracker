@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Edit Food</title>
+</head>
+
+<body style="font-family:Inter;padding:40px;">
+
+<h2>Edit Food</h2>
+
+<form th:action="@{/food/update}" method="post">
+
+<input type="hidden" name="id" th:value="${item.id}">
+
+<input type="text"
+       name="name"
+       th:value="${item.name}"
+       required>
+
+<input type="date"
+       name="expiryDate"
+       th:value="${item.expiryDate}"
+       required>
+
+<button type="submit">
+Update Food
+</button>
+
+</form>
+
+</body>
+</html>
